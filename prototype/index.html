@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Mitra - Smart Farming Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-seedling"></i>
+                <h1>Krishi Mitra</h1>
+            </div>
+            <div class="nav-menu">
+                <div class="translate-widget" id="google_translate_element"></div>
+                <button class="voice-btn" id="voice-btn" title="Voice Assistant">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button class="profile-btn" id="profile-btn" title="Profile">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-content">
+                <h2>Welcome to Krishi_Mitra</h2>
+                <p>Your Field-wise Yield & Advisory Assistant</p>
+                
+                <!-- Quick Stats -->
+                <div class="quick-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <h3 id="fields-count">2</h3>
+                        <p>Fields Mapped</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tasks"></i>
+                        <h3>5</h3>
+                        <p>Tasks Today</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-thermometer-half"></i>
+                        <h3>28°C</h3>
+                        <p>Weather</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard -->
+        <section class="dashboard">
+            <!-- Tab Navigation -->
+            <nav class="dashboard-nav">
+                <button class="tab-btn active" data-tab="tasks">Tasks</button>
+                <button class="tab-btn" data-tab="fields">My Fields</button>
+                <button class="tab-btn" data-tab="mapping">Field Mapping</button>
+                <button class="tab-btn" data-tab="disease">Disease Detection</button>
+                <button class="tab-btn" data-tab="community">Community</button>
+                <button class="tab-btn" data-tab="weather">Weather</button>
+            </nav>
+
+            <!-- Tasks Tab -->
+            <div id="tasks-tab" class="tab-content active">
+                <div class="tasks-grid">
+                    <!-- High Priority Task -->
+                    <div class="task-card priority-high">
+                        <div class="task-header">
+                            <i class="fas fa-tint"></i>
+                            <h3>Irrigation Required</h3>
+                            <span class="priority-badge">High Priority</span>
+                        </div>
+                        <p>Field A needs watering - soil moisture at 25%</p>
+                        <div class="task-actions">
+                            <button class="btn-primary">Complete</button>
+                            <button class="btn-secondary">Reschedule</button>
+                        </div>
+                    </div>
+
+                    <!-- Medium Priority Task -->
+                    <div class="task-card priority-medium">
+                        <div class="task-header">
+                            <i class="fas fa-flask"></i>
+                            <h3>Fertilizer Application</h3>
+                            <span class="priority-badge">Medium</span>
+                        </div>
+                        <p>Apply NPK fertilizer to Field B tomorrow</p>
+                        <div class="task-actions">
+                            <button class="btn-primary">Complete</button>
+                            <button class="btn-secondary">Reschedule</button>
+                        </div>
+                    </div>
+
+                    <!-- Low Priority Task -->
+                    <div class="task-card priority-low">
+                        <div class="task-header">
+                            <i class="fas fa-bug"></i>
+                            <h3>Pest Monitoring</h3>
+                            <span class="priority-badge">Low</span>
+                        </div>
+                        <p>Check for aphids in Field A - preventive measure</p>
+                        <div class="task-actions">
+                            <button class="btn-primary">Complete</button>
+                            <button class="btn-secondary">Reschedule</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fields Tab -->
+            <div id="fields-tab" class="tab-content">
+                <div class="fields-header">
+                    <h2>My Fields</h2>
+                    <button class="btn-primary" id="add-field-btn">
+                        <i class="fas fa-plus"></i> Add Field
+                    </button>
+                </div>
+                <div class="fields-grid" id="fields-list">
+                    <!-- Default fields will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Field Mapping Tab -->
+            <div id="mapping-tab" class="tab-content">
+                <div class="mapping-container">
+                    <div class="mapping-header">
+                        <h2>Field Mapping System</h2>
+                        <div class="mapping-controls">
+                            <button class="btn-primary" id="start-location-btn">
+                                <i class="fas fa-location-dot"></i> Start GPS
+                            </button>
+                            <button class="btn-secondary" id="toggle-satellite-btn">
+                                <i class="fas fa-satellite"></i> Satellite View
+                            </button>
+                            <button class="btn-secondary" id="save-field-btn" disabled>
+                                <i class="fas fa-save"></i> Save Field
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mapping-status">
+                        <div class="location-status">
+                            <span class="status-indicator" id="gps-status">
+                                <i class="fas fa-location-crosshairs"></i>
+                                GPS: <span id="gps-status-text">Disabled</span>
+                            </span>
+                            <span class="accuracy-indicator" id="gps-accuracy">
+                                Accuracy: <span id="accuracy-text">N/A</span>
+                            </span>
+                        </div>
+                        <div class="field-info" id="current-field-info">
+                            <span id="field-area">Area: 0 hectares</span>
+                            <span id="field-perimeter">Perimeter: 0 m</span>
+                        </div>
+                    </div>
+
+                    <div id="map-container" class="map-container">
+                        <div id="field-map" class="field-map"></div>
+                        <div class="map-overlay">
+                            <div class="drawing-instructions" id="drawing-instructions">
+                                <h4><i class="fas fa-info-circle"></i> Instructions</h4>
+                                <ol>
+                                    <li>Enable GPS to see your current location</li>
+                                    <li>Click on map to start drawing field boundary</li>
+                                    <li>Continue clicking to add points</li>
+                                    <li>Click "Save Field" when finished</li>
+                                </ol>
+                            </div>
+                            <div class="users-online" id="users-online">
+                                <h4><i class="fas fa-users"></i> Active Users</h4>
+                                <div id="online-users-list">
+                                    <span class="user-indicator online">
+                                        <i class="fas fa-circle"></i> You
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Detection Tab -->
+            <div id="disease-tab" class="tab-content">
+                <div class="disease-detection-container">
+                    <h2>Disease Detection</h2>
+                    
+                    <!-- Upload Section -->
+                    <div class="upload-section">
+                        <h3>Upload Plant Image</h3>
+                        <div class="upload-area" id="upload-area">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Take a photo or upload an image of your crop for disease analysis</p>
+                            <div class="upload-buttons">
+                                <button class="btn-primary" id="camera-btn">
+                                    <i class="fas fa-camera"></i> Take Photo
+                                </button>
+                                <button class="btn-secondary" id="upload-btn">
+                                    <i class="fas fa-upload"></i> Upload Image
+                                </button>
+                                <input type="file" id="file-input" accept="image/*" style="display: none;">
+                            </div>
+                        </div>
+                        
+                        <div class="preview-image" id="preview-section" style="display: none;">
+                            <img id="preview-img" alt="Preview" />
+                            <div class="analysis-result" id="analysis-result">
+                                <h4>Analysis in Progress...</h4>
+                                <div class="loading-bar">
+                                    <div class="loading-progress"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Detections -->
+                    <div class="recent-detections">
+                        <h3>Recent Detections</h3>
+                        <div class="detection-history" id="detection-history">
+                            <!-- Sample detection -->
+                            <div class="detection-card">
+                                <div class="detection-image">
+                                    <i class="fas fa-leaf"></i>
+                                </div>
+                                <div class="detection-info">
+                                    <div class="status-badge danger">Action Required</div>
+                                    <h4>Leaf Blight Detected</h4>
+                                    <p><strong>Field:</strong> Field A</p>
+                                    <p><strong>Confidence:</strong> 85%</p>
+                                    <p><strong>Date:</strong> Sept 12, 2025</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Tab -->
+            <div id="community-tab" class="tab-content">
+                <div class="community-container">
+                    <h2>Community</h2>
+                    <div class="community-sections">
+                        <div class="community-posts" id="community-posts">
+                            <!-- Sample posts will be added by JavaScript -->
+                        </div>
+                        
+                        <div class="community-sidebar">
+                            <div class="expert-chat">
+                                <h3><i class="fas fa-user-tie"></i> Expert Chat</h3>
+                                <p>Connect with agricultural experts for personalized advice</p>
+                                <button class="btn-primary">Start Chat</button>
+                            </div>
+                            
+                            <div class="local-weather">
+                                <h3><i class="fas fa-cloud-sun"></i> Local Updates</h3>
+                                <p>Weather alerts and local farming news</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Tab -->
+            <div id="weather-tab" class="tab-content">
+                <div class="weather-container">
+                    <h2>Weather Forecast</h2>
+                    <div class="weather-grid">
+                        <!-- Today's Weather -->
+                        <div class="weather-today">
+                            <h3>Today</h3>
+                            <div class="weather-main">
+                                <i class="fas fa-cloud-sun"></i>
+                                <span class="temp">28°C</span>
+                            </div>
+                            <p>Partly Cloudy</p>
+                            <div class="weather-details">
+                                <div class="detail">
+                                    <strong>Humidity:</strong>
+                                    <p>65%</p>
+                                </div>
+                                <div class="detail">
+                                    <strong>Wind:</strong>
+                                    <p>12 km/h</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weekly Forecast -->
+                        <div class="forecast-week">
+                            <div class="forecast-day">
+                                <h4>Tomorrow</h4>
+                                <i class="fas fa-cloud-rain"></i>
+                                <span>26°C</span>
+                                <p>Light Rain</p>
+                            </div>
+                            <div class="forecast-day">
+                                <h4>Tuesday</h4>
+                                <i class="fas fa-cloud"></i>
+                                <span>24°C</span>
+                                <p>Cloudy</p>
+                            </div>
+                            <div class="forecast-day">
+                                <h4>Wednesday</h4>
+                                <i class="fas fa-sun"></i>
+                                <span>29°C</span>
+                                <p>Sunny</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <div class="fab-container">
+        <button class="fab" id="main-fab" title="AI Assistant">
+            <i class="fas fa-robot"></i>
+        </button>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">
+            <h3><i class="fas fa-robot"></i> Krishi Assistant</h3>
+            <button class="chatbot-toggle" id="chatbot-toggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="bot-message">
+                <i class="fas fa-robot"></i>
+                <p>Hello! I'm your farming assistant. How can I help you today?</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input" placeholder="Ask me about farming..." />
+            <button id="send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Field Modal -->
+    <div class="modal" id="add-field-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Field</h2>
+                <button class="close-btn" id="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="field-form" id="field-form">
+                <div class="form-group">
+                    <label for="field-name">Field Name</label>
+                    <input type="text" id="field-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="crop-type">Crop Type</label>
+                    <select id="crop-type" required>
+                        <option value="">Select Crop</option>
+                        <option value="rice">Rice</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="corn">Corn</option>
+                        <option value="cotton">Cotton</option>
+                        <option value="sugarcane">Sugarcane</option>
+                        <option value="tomato">Tomato</option>
+                        <option value="potato">Potato</option>
+                        <option value="onion">Onion</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="field-area">Area (acres)</label>
+                    <input type="number" id="field-area" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="soil-type">Soil Type</label>
+                    <select id="soil-type" required>
+                        <option value="">Select Soil Type</option>
+                        <option value="clay">Clay</option>
+                        <option value="loam">Loam</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="silt">Silt</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Field</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Field Save Modal -->
+    <div class="modal" id="field-save-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Save Field Mapping</h2>
+                <button class="close-btn" id="close-save-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form class="field-form" id="field-save-form">
+                <div class="form-group">
+                    <label for="mapped-field-name">Field Name</label>
+                    <input type="text" id="mapped-field-name" required placeholder="Enter field name">
+                </div>
+                <div class="form-group">
+                    <label for="mapped-crop-type">Crop Type</label>
+                    <select id="mapped-crop-type" required>
+                        <option value="">Select Crop</option>
+                        <option value="rice">Rice</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="corn">Corn</option>
+                        <option value="cotton">Cotton</option>
+                        <option value="sugarcane">Sugarcane</option>
+                        <option value="tomato">Tomato</option>
+                        <option value="potato">Potato</option>
+                        <option value="onion">Onion</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Calculated Area</label>
+                    <input type="text" id="calculated-area" readonly>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancel-save-btn">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Field</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div class="offline-indicator" id="offline-indicator">
+        <i class="fas fa-wifi"></i>
+        <span>Working Offline</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,hi,bn,te,ta,gu,mr,or,pa,as',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                gaTrack: true,
+                gaId: 'UA-XXXXX-Y'
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+

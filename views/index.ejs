@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Yield Predictor - Odisha Farmers</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="language-toggle">
+                <select id="language" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="od">ଓଡ଼ିଆ</option>
+                </select>
+            </div>
+            <h1><i class="fas fa-seedling"></i> AI Crop Yield Predictor</h1>
+            <p>Government of Odisha - Smart Farming Initiative</p>
+        </div>
+
+        <!-- Weather Widget -->
+        <div class="weather-widget">
+            <h3><i class="fas fa-cloud-sun"></i> Current Weather - <span id="currentLocation">Bhubaneswar</span></h3>
+            <div class="weather-info">
+                <div class="weather-left">
+                    <div class="current-temp" id="currentTemp">28°C</div>
+                    <div class="weather-desc" id="weatherDesc">Partly Cloudy</div>
+                </div>
+                <div class="weather-right">
+                    <div><i class="fas fa-tint"></i> Humidity: <span id="currentHumidity">75%</span></div>
+                    <div><i class="fas fa-cloud-rain"></i> Rainfall: <span id="currentRainfall">12mm</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <!-- Input Form -->
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Crop Prediction Input</h2>
+                
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Crop Type</label>
+                            <select id="cropType">
+                                <option>Rice</option>
+                                <option>Wheat</option>
+                                <option>Pulses</option>
+                                <option>Maize</option>
+                                <option>Sugarcane</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>District</label>
+                            <select id="district">
+                                <option>Cuttack</option>
+                                <option>Bhubaneswar</option>
+                                <option>Puri</option>
+                                <option>Sambalpur</option>
+                                <option>Berhampur</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Farm Size (Hectares)</label>
+                            <input type="number" id="farmSize" placeholder="e.g., 2.5" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Planting Season</label>
+                            <select id="season">
+                                <option>Kharif (Monsoon)</option>
+                                <option>Rabi (Winter)</option>
+                                <option>Zaid (Summer)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weather Data -->
+                <div class="form-section">
+                    <h3><i class="fas fa-thermometer-half"></i> Weather Parameters</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Average Rainfall (mm)</label>
+                            <input type="number" id="rainfall" placeholder="e.g., 250">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Temperature (°C)</label>
+                            <input type="number" id="temperature" placeholder="e.g., 28">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Humidity (%)</label>
+                            <input type="number" id="humidity" placeholder="e.g., 75">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Sunshine Hours/Day</label>
+                            <input type="number" id="sunshine" placeholder="e.g., 8">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soil Data -->
+                <div class="form-section">
+                    <h3><i class="fas fa-mountain"></i> Soil Analysis</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Soil pH</label>
+                            <input type="number" step="0.1" id="soilPH" placeholder="e.g., 6.5">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Nitrogen (kg/ha)</label>
+                            <input type="number" id="nitrogen" placeholder="e.g., 45">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Phosphorus (kg/ha)</label>
+                            <input type="number" id="phosphorus" placeholder="e.g., 25">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Potassium (kg/ha)</label>
+                            <input type="number" id="potassium" placeholder="e.g., 35">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Organic Matter (%)</label>
+                            <input type="number" step="0.1" id="organicMatter" placeholder="e.g., 2.5">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Soil Type</label>
+                            <select id="soilType">
+                                <option>Clay</option>
+                                <option>Loamy</option>
+                                <option>Sandy</option>
+                                <option>Silty</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="predictYield()">
+                    <i class="fas fa-magic"></i> Generate AI Prediction
+                </button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="card results-panel">
+                <h2><i class="fas fa-analytics"></i> Prediction & Analysis</h2>
+                
+                <!-- Loading State -->
+                <div id="loadingMessage" class="loading-container" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p><i class="fas fa-robot"></i> AI is analyzing your farm data...</p>
+                    <p><small>Processing weather patterns, soil conditions, and historical data</small></p>
+                </div>
+
+                <!-- Results Display -->
+                <div id="predictionResults" style="display: none;">
+                    <!-- Main Prediction -->
+                    <div class="prediction-display">
+                        <div class="yield-value" id="yieldValue">4.2 tons/hectare</div>
+                        <div class="confidence-badge" id="confidenceBadge">87% Confidence</div>
+                    </div>
+
+                    <!-- Analysis Grid -->
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <div class="analysis-value" id="totalYield">10.5</div>
+                            <div class="analysis-label">Total Yield (tons)</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-value" id="revenue">₹1,57,500</div>
+                            <div class="analysis-label">Expected Revenue</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-value" id="improvement">+15%</div>
+                            <div class="analysis-label">Improvement Potential</div>
+                        </div>
+                        <div class="analysis-card">
+                            <div class="analysis-value" id="riskLevel">Low</div>
+                            <div class="analysis-label">Risk Assessment</div>
+                        </div>
+                    </div>
+
+                    <!-- Smart Recommendations -->
+                    <div class="recommendations">
+                        <h3><i class="fas fa-lightbulb"></i> AI-Powered Recommendations</h3>
+                        <div id="recommendationsList">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default State -->
+                <div id="defaultMessage" class="default-state">
+                    <div class="default-icon"><i class="fas fa-seedling"></i></div>
+                    <h3>Ready to Predict Your Crop Yield!</h3>
+                    <p>Fill in the form on the left to get AI-powered predictions and recommendations for your farm.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
